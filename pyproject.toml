@@ -1,0 +1,8 @@
+[project]
+name = "book-code"
+version = "0.1.0"
+description = "Working code for the book's examples"
+requires-python = ">=3.10"
+dependencies = [
+    "openai>=3.60,<4",
+]
