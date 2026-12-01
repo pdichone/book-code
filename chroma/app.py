@@ -1,9 +1,15 @@
 import chromadb
+from chromadb.utils import embedding_functions
 
 client = chromadb.Client()
-
 collection_name = "test_collection"
-collection = client.get_or_create_collection(collection_name)
+
+default_ef = embedding_functions.DefaultEmbeddingFunction()
+
+collection = client.get_or_create_collection(
+    collection_name,
+    embedding_function=default_ef,
+)
 
 documents = [
     {"id": "doc1", "text": "Hello, world!"},
@@ -17,7 +23,7 @@ for doc in documents:
         documents=[doc["text"]],
     )
 
-query_text = "Age of the Earth"
+query_text = "Are you good today?"
 
 results = collection.query(
     query_texts=[query_text],

@@ -9,9 +9,8 @@ openai_api_key = os.getenv("OPENAI_API_KEY")
 client = OpenAI(api_key=openai_api_key)
 
 response = client.embeddings.create(
-    model="text-embedding-3-small",
     input="Your text string goes here",
+    model="text-embedding-3-small",
 )
 
-print(response)
-print(len(response.data[0].embedding))
+print(response.data[0].embedding)
