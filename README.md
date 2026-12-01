@@ -64,9 +64,27 @@ OPENAI_API_KEY=sk-your-own-key
 
 ## Examples
 
-| Folder | Book section | Run (from the folder, with the environment active) |
-|---|---|---|
-| `chat-vs-embedding/` | Comparing a chat response with an embedding response | `python chat.py`<br>`python embedding.py` |
-| `chroma-setup/` | Setting up the development environment | `python app.py` (no API key needed)<br>`python raw_embed.py` |
+Run each script from its folder, with the environment active and `.env` in the repo root.
+
+| Folder | Script | What it shows | API key? |
+|---|---|---|---|
+| `chat-vs-embedding/` | `chat.py` | A chat response from `gpt-6-luna` (Responses API) | Yes |
+| | `embedding.py` | The same question as an embedding vector | Yes |
+| `chroma/` | `app.py` | In-memory client, upsert three greetings, query them | No |
+| | `chroma_emb.py` | Chroma's default embedding function on its own | No |
+| | `chroma_persist.py` | Persistent client that saves to `./db/chroma_persist` | No |
+| | `raw_embed.py` | Load the key from `.env` and request an OpenAI embedding | Yes |
+| | `chroma_openai_emb.py` | Chroma collection that uses OpenAI embeddings | Yes |
 
 The first time you run a Chroma example, Chroma downloads its default embedding model (about 80 MB). Later runs start immediately.
+
+## Relationship to the Vector Databases course
+
+These examples come from the code for the [Vector Databases course](https://github.com/pdichone/vector-databases-course). They are adjusted to match the book's text:
+
+| Book (`book-code`) | Course repo | Difference |
+|---|---|---|
+| `chat-vs-embedding/chat.py` | commented example in `raw_emb.py` | The book uses the Responses API (`client.responses.create`). The course uses Chat Completions. Both work. |
+| `chroma/app.py` | `app.py` | Same documents and query. The book relies on Chroma's default embedding function implicitly. |
+| `chroma/raw_embed.py` | `raw_emb.py` | Renamed to match the book. Same request. |
+| `chroma/chroma_openai_emb.py` | `chroma_openai_emb.py` | Collection renamed to `my_story_openai`. The course reuses `my_story`, which fails in Chroma 1.x if `chroma_persist.py` already created it with a different embedding function. |

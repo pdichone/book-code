@@ -10,7 +10,8 @@ client = OpenAI(api_key=openai_api_key)
 
 response = client.embeddings.create(
     model="text-embedding-3-small",
-    input="What is the capital of France?",
+    input="Your text string goes here",
 )
 
+print(response)
 print(len(response.data[0].embedding))
