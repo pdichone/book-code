@@ -93,13 +93,17 @@ The first run indexes the articles (about a minute). On later runs, comment out 
 
 ## Chapter 5: LangChain
 
-`lang_test.py` sends a system and a user message to `gpt-6-luna` through LangChain's `ChatOpenAI`:
+| Script | What it does |
+|---|---|
+| `lang_test.py` | Sends a system and a user message to `gpt-6-luna` through LangChain's `ChatOpenAI` |
+| `vector_db_llm_lang_chain.py` | Loads the articles as LangChain documents, splits them (1,000/200), stores 233 chunks in `./db/chroma_db_real_world`, inspects a retrieval, and answers "Talk about Databricks news" with an LCEL chain |
 
 ```bash
 python lang_test.py
+python vector_db_llm_lang_chain.py
 ```
 
-Chapter 5 does not use `langchain-community`, which LangChain sunset in May 2026. The articles are loaded with a small function built on `langchain-core` instead.
+Chapter 5 doesn't use `langchain-community`, which LangChain sunset in May 2026. The articles are loaded with a short function built on `langchain-core` instead. The vector store receives stable IDs (`chunk_0`, `chunk_1`, …), so re-running the script updates the same records instead of adding duplicates.
 
 ## Chapter 4 data
 
@@ -114,6 +118,7 @@ These examples come from the code for the [Vector Databases course](https://gith
 | `chat-vs-embedding/chat.py` | commented example in `raw_emb.py` | The book uses the Responses API (`client.responses.create`). The course uses Chat Completions. Both work. |
 | `chroma/app.py` | `app.py` | Same documents and query. The book relies on Chroma's default embedding function implicitly. |
 | `chroma/raw_embed.py` | `raw_emb.py` | Renamed to match the book. Same request. |
+| `vector_db_llm_lang_chain.py` | `vector_db_llm_lang_chain.py` | The book loads files with its own `load_documents()` instead of `DirectoryLoader`, and uses `langchain_chroma`, `ChatOpenAI` and `./data/news_articles`. Both pass stable IDs to Chroma. |
 | `vector_db_llm.py` | `vector_db_llm.py` | The book uses the Responses API, a `split_text()` with validation and an end-of-text check, chunk IDs like `file.txt_0`, and the question "Which company did Databricks acquire?" |
 | `data/news_articles/` | `data/new_articles/` | Same 21 files. The folder is renamed to match the book. |
 | `chroma/chroma_persist.py` | `chroma_persist.py` | doc4 is a shorter sentence about Redmond. |
