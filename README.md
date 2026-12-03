@@ -75,6 +75,7 @@ Run each script from its folder, with the environment active and `.env` in the r
 | | `chroma_persist.py` | Persistent client that saves four records to `./db/chroma_persist` | No |
 | | `raw_embed.py` | Load the key from `.env` and request an OpenAI embedding | Yes |
 | | `chroma_openai_emb.py` | In-memory Chroma collection that uses OpenAI embeddings | Yes |
+| | `chroma_openai_lab.py` | Coding lab: a persistent collection with OpenAI embeddings. Run it once, then comment out the upsert loop, change the query to `"find document related to Turing Test"`, and run it again. | Yes (both runs) |
 
 Collections that use OpenAI embeddings measure cosine distance. Collections that use Chroma's default embedding function measure squared Euclidean distance. That's why the two kinds of example print different-sized distances.
 
