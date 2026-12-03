@@ -81,6 +81,16 @@ Collections that use OpenAI embeddings measure cosine distance. Collections that
 
 The first time you run a Chroma example, Chroma downloads its default embedding model (about 80 MB). Later runs start immediately.
 
+## Chapter 4: RAG pipeline
+
+`vector_db_llm.py` (in the repo root) loads the articles in `data/news_articles/`, splits them into 1,000-character chunks with a 20-character overlap, embeds each chunk with `text-embedding-3-small`, stores 184 chunks in `./db/chroma_persistent_storage`, and answers a question with `gpt-6-luna` using the Responses API.
+
+```bash
+python vector_db_llm.py
+```
+
+The first run indexes the articles (about a minute). On later runs, comment out the loading and splitting code and the embedding and upsert loops, as the book describes. Keep `client = OpenAI()` active.
+
 ## Chapter 4 data
 
 `data/news_articles/` holds the 21 news articles (UTF-8 `.txt` files) that the Chapter 4 RAG pipeline indexes, including the Databricks/Okera and the TV writers' strike articles used in the examples. Run the Chapter 4 script from the repo root so that `./data/news_articles` resolves.
@@ -94,6 +104,7 @@ These examples come from the code for the [Vector Databases course](https://gith
 | `chat-vs-embedding/chat.py` | commented example in `raw_emb.py` | The book uses the Responses API (`client.responses.create`). The course uses Chat Completions. Both work. |
 | `chroma/app.py` | `app.py` | Same documents and query. The book relies on Chroma's default embedding function implicitly. |
 | `chroma/raw_embed.py` | `raw_emb.py` | Renamed to match the book. Same request. |
+| `vector_db_llm.py` | `vector_db_llm.py` | The book uses the Responses API, a `split_text()` with validation and an end-of-text check, chunk IDs like `file.txt_0`, and the question "Which company did Databricks acquire?" |
 | `data/news_articles/` | `data/new_articles/` | Same 21 files. The folder is renamed to match the book. |
 | `chroma/chroma_persist.py` | `chroma_persist.py` | doc4 is a shorter sentence about Redmond. |
 | `chroma/chroma_openai_emb.py` | `chroma_openai_emb.py` | The book uses an in-memory client and the three greetings. The course uses a persistent client, 12 documents and the collection `my_story_openai`. |
