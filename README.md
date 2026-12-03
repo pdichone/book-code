@@ -81,6 +81,10 @@ Collections that use OpenAI embeddings measure cosine distance. Collections that
 
 The first time you run a Chroma example, Chroma downloads its default embedding model (about 80 MB). Later runs start immediately.
 
+## Chapter 4 data
+
+`data/news_articles/` holds the 21 news articles (UTF-8 `.txt` files) that the Chapter 4 RAG pipeline indexes, including the Databricks/Okera and the TV writers' strike articles used in the examples. Run the Chapter 4 script from the repo root so that `./data/news_articles` resolves.
+
 ## Relationship to the Vector Databases course
 
 These examples come from the code for the [Vector Databases course](https://github.com/pdichone/vector-databases-course). They are adjusted to match the book's text:
@@ -90,5 +94,6 @@ These examples come from the code for the [Vector Databases course](https://gith
 | `chat-vs-embedding/chat.py` | commented example in `raw_emb.py` | The book uses the Responses API (`client.responses.create`). The course uses Chat Completions. Both work. |
 | `chroma/app.py` | `app.py` | Same documents and query. The book relies on Chroma's default embedding function implicitly. |
 | `chroma/raw_embed.py` | `raw_emb.py` | Renamed to match the book. Same request. |
+| `data/news_articles/` | `data/new_articles/` | Same 21 files. The folder is renamed to match the book. |
 | `chroma/chroma_persist.py` | `chroma_persist.py` | doc4 is a shorter sentence about Redmond. |
 | `chroma/chroma_openai_emb.py` | `chroma_openai_emb.py` | The book uses an in-memory client and the three greetings. The course uses a persistent client, 12 documents and the collection `my_story_openai`. |
