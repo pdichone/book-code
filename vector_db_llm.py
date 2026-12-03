@@ -23,12 +23,16 @@ collection = chroma_client.get_or_create_collection(
 
 
 def load_documents_from_directory(directory_path):
-    print("==== Loading documents from directory ====")
+    print(f"===== Loading documents from {directory_path} =====")
     documents = []
+
     for filename in os.listdir(directory_path):
         if filename.endswith(".txt"):
-            with open(os.path.join(directory_path, filename), "r", encoding="utf-8") as file:
+            with open(
+                os.path.join(directory_path, filename), "r", encoding="utf-8"
+            ) as file:
                 documents.append({"id": filename, "text": file.read()})
+
     return documents
 
 
@@ -49,7 +53,11 @@ def split_text(text, chunk_size=1000, chunk_overlap=20):
 
 
 directory_path = "./data/news_articles"
+if not os.path.isdir(directory_path):
+    raise FileNotFoundError(f"Document directory not found: {directory_path}")
+
 documents = load_documents_from_directory(directory_path)
+print(f"Loaded {len(documents)} documents")
 
 chunked_documents = []
 for doc in documents:
