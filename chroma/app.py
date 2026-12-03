@@ -30,10 +30,10 @@ results = collection.query(
     n_results=2,
 )
 
-for idx, document in enumerate(results["documents"][0]):
+for idx, doc in enumerate(results["documents"][0]):
     doc_id = results["ids"][0][idx]
     distance = results["distances"][0][idx]
     print(
-        f"For the query: {query_text}\n"
-        f"Found similar document: {document} (ID: {doc_id}, Distance: {distance})"
+        f"For the query: {query_text}, \n"
+        f" Found similar document: {doc} (ID: {doc_id}, Distance: {distance})"
     )
