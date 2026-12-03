@@ -72,9 +72,11 @@ Run each script from its folder, with the environment active and `.env` in the r
 | | `embedding.py` | The same question as an embedding vector | Yes |
 | `chroma/` | `app.py` | In-memory client, upsert three greetings, query them | No |
 | | `chroma_emb.py` | Chroma's default embedding function on its own | No |
-| | `chroma_persist.py` | Persistent client that saves to `./db/chroma_persist` | No |
+| | `chroma_persist.py` | Persistent client that saves four records to `./db/chroma_persist` | No |
 | | `raw_embed.py` | Load the key from `.env` and request an OpenAI embedding | Yes |
-| | `chroma_openai_emb.py` | Chroma collection that uses OpenAI embeddings | Yes |
+| | `chroma_openai_emb.py` | In-memory Chroma collection that uses OpenAI embeddings | Yes |
+
+Collections that use OpenAI embeddings measure cosine distance. Collections that use Chroma's default embedding function measure squared Euclidean distance. That's why the two kinds of example print different-sized distances.
 
 The first time you run a Chroma example, Chroma downloads its default embedding model (about 80 MB). Later runs start immediately.
 
@@ -87,4 +89,5 @@ These examples come from the code for the [Vector Databases course](https://gith
 | `chat-vs-embedding/chat.py` | commented example in `raw_emb.py` | The book uses the Responses API (`client.responses.create`). The course uses Chat Completions. Both work. |
 | `chroma/app.py` | `app.py` | Same documents and query. The book relies on Chroma's default embedding function implicitly. |
 | `chroma/raw_embed.py` | `raw_emb.py` | Renamed to match the book. Same request. |
-| `chroma/chroma_openai_emb.py` | `chroma_openai_emb.py` | Collection renamed to `my_story_openai`. The course reuses `my_story`, which fails in Chroma 1.x if `chroma_persist.py` already created it with a different embedding function. |
+| `chroma/chroma_persist.py` | `chroma_persist.py` | doc4 is a shorter sentence about Redmond. |
+| `chroma/chroma_openai_emb.py` | `chroma_openai_emb.py` | The book uses an in-memory client and the three greetings. The course uses a persistent client, 12 documents and the collection `my_story_openai`. |
