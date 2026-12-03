@@ -21,7 +21,7 @@ Tested with Python 3.12 and 3.14.
 
 ## Setup
 
-You need Python 3.12 or later and, for the OpenAI examples, an OpenAI API key with billing or credits set up.
+You need Python 3.12 or later (Chapter 5's LangChain packages require at least 3.11) and, for the OpenAI examples, an OpenAI API key with billing or credits set up.
 
 ### Option 1: venv and pip (what the book uses)
 
@@ -90,6 +90,16 @@ python vector_db_llm.py
 ```
 
 The first run indexes the articles (about a minute). On later runs, comment out the loading and splitting code and the embedding and upsert loops, as the book describes. Keep `client = OpenAI()` active.
+
+## Chapter 5: LangChain
+
+`lang_test.py` sends a system and a user message to `gpt-6-luna` through LangChain's `ChatOpenAI`:
+
+```bash
+python lang_test.py
+```
+
+Chapter 5 does not use `langchain-community`, which LangChain sunset in May 2026. The articles are loaded with a small function built on `langchain-core` instead.
 
 ## Chapter 4 data
 

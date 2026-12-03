@@ -2,9 +2,14 @@
 name = "book-code"
 version = "0.1.0"
 description = "Working code for the book's examples"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = [
     "chromadb>=1.5,<2",
+    "langchain-core>=1.9,<2",
+    "langchain>=1.5,<2",
     "openai>=3.60,<4",
     "python-dotenv>=1.2,<2",
+    "langchain-openai>=1.8,<2",
+    "langchain-chroma>=1.2,<2",
+    "langchain-text-splitters>=1.2,<2",
 ]
