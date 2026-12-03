@@ -1,17 +1,18 @@
 from pathlib import Path
 
 from dotenv import load_dotenv
+from langchain.chat_models import init_chat_model
 from langchain_chroma import Chroma
 from langchain_core.documents import Document
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.runnables import RunnablePassthrough
-from langchain_openai import ChatOpenAI, OpenAIEmbeddings
+from langchain_openai import OpenAIEmbeddings
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 load_dotenv()
 
-model = ChatOpenAI(model="gpt-6-luna", reasoning_effort="none")
+model = init_chat_model("gpt-6-luna", reasoning_effort="none")
 
 
 def load_documents(directory_path):
@@ -43,7 +44,7 @@ vectordb = Chroma.from_documents(
 
 retriever = vectordb.as_retriever()
 
-res = retriever.invoke("How much did Microsoft raise?")
+res = retriever.invoke("Talk about Databricks news")
 print(res)
 
 
