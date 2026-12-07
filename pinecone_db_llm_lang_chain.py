@@ -133,6 +133,6 @@ rag_chain = (
     | StrOutputParser()
 )
 
-for question in ["tell me about databricks news.", "What is the writers' strike about?"]:
+for question in ["tell me about databricks news.", "What is the writers strike about?"]:
     print(f"\n==== {question} ====")
     print(rag_chain.invoke(question))

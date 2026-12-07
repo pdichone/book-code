@@ -133,10 +133,12 @@ Embeddings vary slightly between API calls, so your semantic boundaries can diff
 |---|---|
 | `pinecone_intro.py` | Creates the `quickstart` index (8 dimensions, Euclidean, AWS us-east-1) if it doesn't exist, upserts three vectors with `genre` metadata into `namespace1`, and queries it with an `action` filter |
 | `pinecone_db_llm_lang_chain.py` | Splits the 21 articles into 229 passages, writes them to the `news-articles` index with stable IDs (`chunk_0`, …) and the text in metadata, searches them, and answers questions with an LCEL chain and `gpt-6-luna` |
+| `pinecone_cleanup.py` | Deletes the chapter's two indexes, `quickstart` and `news-articles`, if they exist, and lists what remains. Safe to run more than once |
 
 ```bash
 python pinecone_intro.py
 python pinecone_db_llm_lang_chain.py
+python pinecone_cleanup.py
 ```
 
 Add your Pinecone key to `.env` as `PINECONE_API_KEY=...`, next to `OPENAI_API_KEY`. The Starter plan only allows serverless indexes in AWS us-east-1, and up to five indexes per project. Chapter 7 uses the `pinecone` client (10.x) directly, without `langchain-pinecone`, which requires `pinecone<8`. With the Euclidean metric, scores are squared distances: lower is closer, and an exact match scores 0.
