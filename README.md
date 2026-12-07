@@ -105,6 +105,20 @@ python vector_db_llm_lang_chain.py
 
 Chapter 5 doesn't use `langchain-community`, which LangChain sunset in May 2026. The articles are loaded with a short function built on `langchain-core` instead. The vector store receives stable IDs (`chunk_0`, `chunk_1`, …), so re-running the script updates the same records instead of adding duplicates.
 
+## Chapter 6: Chunking
+
+| Script | What it does |
+|---|---|
+| `chunking/semantic_chunking.py` | Splits a short API guide with a recursive splitter (400/50) and with `semantic_split()` (90th percentile), prints both sets of chunks, stores each set in its own in-memory Chroma collection, and runs four questions against both |
+
+```bash
+python chunking/semantic_chunking.py
+```
+
+Chapter 6 doesn't use `SemanticChunker` from `langchain-experimental`, which LangChain sunset along with `langchain-community`. `semantic_split()` does the same job in about 30 lines: it embeds each sentence with its neighbors and starts a new chunk where the cosine distance between neighbors is above a percentile. The recursive splitter sets `keep_separator="end"` so that each period stays at the end of its sentence.
+
+Embeddings vary slightly between API calls, so your semantic boundaries can differ a little from the book's.
+
 ## Chapter 4 data
 
 `data/news_articles/` holds the 21 news articles (UTF-8 `.txt` files) that the Chapter 4 RAG pipeline indexes, including the Databricks/Okera and the TV writers' strike articles used in the examples. Run the Chapter 4 script from the repo root so that `./data/news_articles` resolves.
@@ -123,3 +137,4 @@ These examples come from the code for the [Vector Databases course](https://gith
 | `data/news_articles/` | `data/new_articles/` | Same 21 files. The folder is renamed to match the book. |
 | `chroma/chroma_persist.py` | `chroma_persist.py` | doc4 is a shorter sentence about Redmond. |
 | `chroma/chroma_openai_emb.py` | `chroma_openai_emb.py` | The book uses an in-memory client and the three greetings. The course uses a persistent client, 12 documents and the collection `my_story_openai`. |
+| `chunking/semantic_chunking.py` | `chunking/semantic_chunking.py` | The book's guide is shorter. The book uses `semantic_split()` instead of `SemanticChunker`, and `keep_separator="end"` on the recursive splitter. |
