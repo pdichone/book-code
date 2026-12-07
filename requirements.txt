@@ -7,3 +7,4 @@ langchain-openai>=1.8,<2
 langchain-chroma>=1.2,<2
 langchain-text-splitters>=1.2,<2
 rank-bm25>=0.2.2,<0.3
+pinecone>=10.3,<11

@@ -17,6 +17,7 @@ If an example fails with a "model not found" or deprecation error, the code is u
 | Vector database | `chromadb` 1.5.x | 2026-11-30 |
 | OpenAI client | `openai` 3.x | 2026-11-30 |
 | BM25 keyword search | `rank-bm25` 0.2.x | 2026-12-07 |
+| Managed vector database | `pinecone` 10.x | 2026-12-07 |
 
 Tested with Python 3.12 and 3.14.
 
@@ -126,6 +127,18 @@ The hybrid search uses `rank_bm25` directly instead of `BM25Retriever` (`langcha
 
 Embeddings vary slightly between API calls, so your semantic boundaries can differ a little from the book's.
 
+## Chapter 7: Pinecone
+
+| Script | What it does |
+|---|---|
+| `pinecone_intro.py` | Creates the `quickstart` index (8 dimensions, Euclidean, AWS us-east-1) if it doesn't exist, upserts three vectors with `genre` metadata into `namespace1`, and queries it with an `action` filter |
+
+```bash
+python pinecone_intro.py
+```
+
+Add your Pinecone key to `.env` as `PINECONE_API_KEY=...`, next to `OPENAI_API_KEY`. The Starter plan only allows serverless indexes in AWS us-east-1, and up to five indexes per project. Chapter 7 uses the `pinecone` client (10.x) directly, without `langchain-pinecone`, which requires `pinecone<8`. With the Euclidean metric, scores are squared distances: lower is closer, and an exact match scores 0.
+
 ## Chapter 4 data
 
 `data/news_articles/` holds the 21 news articles (UTF-8 `.txt` files) that the Chapter 4 RAG pipeline indexes, including the Databricks/Okera and the TV writers' strike articles used in the examples. Run the Chapter 4 script from the repo root so that `./data/news_articles` resolves.
@@ -147,3 +160,4 @@ These examples come from the code for the [Vector Databases course](https://gith
 | `chunking/semantic_chunking.py` | `chunking/semantic_chunking.py` | The book's guide is shorter. The book uses `semantic_split()` instead of `SemanticChunker`, and `keep_separator="end"` on the recursive splitter. |
 | `chunking/prod_ready.py` | `chunking/prod_ready.py` | The book creates the embeddings inside the `try` block, so the recursive path works without an API key. Its fallback uses the comparison's settings (400 characters, the same separators, `keep_separator="end"`). |
 | `hybrid_search/hybrid_search.py` | `hybrid_search/prod_hybrid_search.py` | Same six documents and five queries. The book uses `rank_bm25` with a lowercasing tokenizer instead of `BM25Retriever`, drops zero-score BM25 results, and counts RRF ranks from 1 (the course counts from 0). |
+| `pinecone_intro.py` | `pinecone_intro.py` | The book adds `load_dotenv()`, a `has_index()` check so the script can be rerun, the upsert and the filtered query. The course script only creates the index (named `quickstarts`). |
