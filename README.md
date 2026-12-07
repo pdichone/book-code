@@ -16,6 +16,7 @@ If an example fails with a "model not found" or deprecation error, the code is u
 | Embeddings | `text-embedding-3-small` | 2026-11-30 |
 | Vector database | `chromadb` 1.5.x | 2026-11-30 |
 | OpenAI client | `openai` 3.x | 2026-11-30 |
+| BM25 keyword search | `rank-bm25` 0.2.x | 2026-12-07 |
 
 Tested with Python 3.12 and 3.14.
 
@@ -110,14 +111,18 @@ Chapter 5 doesn't use `langchain-community`, which LangChain sunset in May 2026.
 | Script | What it does |
 |---|---|
 | `chunking/prod_ready.py` | `smart_chunker()`: tries `semantic_split()` first and falls back to the recursive splitter when a chunk exceeds 2,000 characters or semantic splitting fails (for example, with no API key) |
+| `hybrid_search/hybrid_search.py` | Searches six technical documents with Chroma (vector) and BM25 (`rank_bm25`), then fuses the two rankings with weighted reciprocal rank fusion, for five queries |
 | `chunking/semantic_chunking.py` | Splits a short API guide with a recursive splitter (400/50) and with `semantic_split()` (90th percentile), prints both sets of chunks, stores each set in its own in-memory Chroma collection, and runs four questions against both |
 
 ```bash
 python chunking/semantic_chunking.py
 python chunking/prod_ready.py
+python hybrid_search/hybrid_search.py
 ```
 
 Chapter 6 doesn't use `SemanticChunker` from `langchain-experimental`, which LangChain sunset along with `langchain-community`. `semantic_split()` does the same job in about 30 lines: it embeds each sentence with its neighbors and starts a new chunk where the cosine distance between neighbors is above a percentile. The recursive splitter sets `keep_separator="end"` so that each period stays at the end of its sentence.
+
+The hybrid search uses `rank_bm25` directly instead of `BM25Retriever` (`langchain-community`) and `EnsembleRetriever` (`langchain-classic`). BM25 leaves out documents that score 0, and the fusion counts ranks from 1, as `EnsembleRetriever` does.
 
 Embeddings vary slightly between API calls, so your semantic boundaries can differ a little from the book's.
 
@@ -141,3 +146,4 @@ These examples come from the code for the [Vector Databases course](https://gith
 | `chroma/chroma_openai_emb.py` | `chroma_openai_emb.py` | The book uses an in-memory client and the three greetings. The course uses a persistent client, 12 documents and the collection `my_story_openai`. |
 | `chunking/semantic_chunking.py` | `chunking/semantic_chunking.py` | The book's guide is shorter. The book uses `semantic_split()` instead of `SemanticChunker`, and `keep_separator="end"` on the recursive splitter. |
 | `chunking/prod_ready.py` | `chunking/prod_ready.py` | The book creates the embeddings inside the `try` block, so the recursive path works without an API key. Its fallback uses the comparison's settings (400 characters, the same separators, `keep_separator="end"`). |
+| `hybrid_search/hybrid_search.py` | `hybrid_search/prod_hybrid_search.py` | Same six documents and five queries. The book uses `rank_bm25` with a lowercasing tokenizer instead of `BM25Retriever`, drops zero-score BM25 results, and counts RRF ranks from 1 (the course counts from 0). |
