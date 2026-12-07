@@ -132,9 +132,11 @@ Embeddings vary slightly between API calls, so your semantic boundaries can diff
 | Script | What it does |
 |---|---|
 | `pinecone_intro.py` | Creates the `quickstart` index (8 dimensions, Euclidean, AWS us-east-1) if it doesn't exist, upserts three vectors with `genre` metadata into `namespace1`, and queries it with an `action` filter |
+| `pinecone_db_llm_lang_chain.py` | Splits the 21 articles into 229 passages, writes them to the `news-articles` index with stable IDs (`chunk_0`, …) and the text in metadata, searches them, and answers questions with an LCEL chain and `gpt-6-luna` |
 
 ```bash
 python pinecone_intro.py
+python pinecone_db_llm_lang_chain.py
 ```
 
 Add your Pinecone key to `.env` as `PINECONE_API_KEY=...`, next to `OPENAI_API_KEY`. The Starter plan only allows serverless indexes in AWS us-east-1, and up to five indexes per project. Chapter 7 uses the `pinecone` client (10.x) directly, without `langchain-pinecone`, which requires `pinecone<8`. With the Euclidean metric, scores are squared distances: lower is closer, and an exact match scores 0.
@@ -161,3 +163,4 @@ These examples come from the code for the [Vector Databases course](https://gith
 | `chunking/prod_ready.py` | `chunking/prod_ready.py` | The book creates the embeddings inside the `try` block, so the recursive path works without an API key. Its fallback uses the comparison's settings (400 characters, the same separators, `keep_separator="end"`). |
 | `hybrid_search/hybrid_search.py` | `hybrid_search/prod_hybrid_search.py` | Same six documents and five queries. The book uses `rank_bm25` with a lowercasing tokenizer instead of `BM25Retriever`, drops zero-score BM25 results, and counts RRF ranks from 1 (the course counts from 0). |
 | `pinecone_intro.py` | `pinecone_intro.py` | The book adds `load_dotenv()`, a `has_index()` check so the script can be rerun, the upsert and the filtered query. The course script only creates the index (named `quickstarts`). |
+| `pinecone_db_llm_lang_chain.py` | `pinecone_db_llm_lang_chain.py` | The book uses `load_documents()`, `./data/news_articles`, the index `news-articles`, and the Pinecone client directly (`embed_documents()` + `index.upsert()` with stable IDs) instead of `PineconeVectorStore`. The retriever is a `RunnableLambda` around `search()`. |

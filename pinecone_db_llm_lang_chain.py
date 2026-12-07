@@ -3,7 +3,11 @@ import time
 from pathlib import Path
 
 from dotenv import load_dotenv
+from langchain.chat_models import init_chat_model
 from langchain_core.documents import Document
+from langchain_core.output_parsers import StrOutputParser
+from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.runnables import RunnableLambda, RunnablePassthrough
 from langchain_openai import OpenAIEmbeddings
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from pinecone import Pinecone, ServerlessSpec
@@ -86,6 +90,49 @@ def search(query, k=4):
     ]
 
 
-for doc in search("tell me about writers strike"):
-    print(f"{doc.metadata['score']:.3f}  {doc.metadata['source']}")
-    print(f"       {doc.page_content[:100]!r}")
+query = "tell me about writers strike"
+docs = search(query, k=2)
+
+if docs:
+    for doc in docs:
+        print(f"{doc.metadata['score']:.3f}  {doc.metadata['source']}")
+    print(docs[0].page_content)
+else:
+    print("No documents found.")
+
+# RAG chain
+retriever = RunnableLambda(search)
+
+
+def format_docs(docs):
+    return "\n\n".join(doc.page_content for doc in docs)
+
+
+model = init_chat_model("gpt-6-luna", reasoning_effort="none")
+
+system_prompt = """You are an assistant for question-answering tasks.
+Use the following pieces of retrieved context to answer the question.
+If you don't know the answer, say that you don't know.
+Use three sentences maximum and keep the answer concise.
+
+Context:
+{context}
+"""
+
+prompt = ChatPromptTemplate.from_messages(
+    [
+        ("system", system_prompt),
+        ("human", "{question}"),
+    ]
+)
+
+rag_chain = (
+    {"context": retriever | format_docs, "question": RunnablePassthrough()}
+    | prompt
+    | model
+    | StrOutputParser()
+)
+
+for question in ["tell me about databricks news.", "What is the writers' strike about?"]:
+    print(f"\n==== {question} ====")
+    print(rag_chain.invoke(question))
