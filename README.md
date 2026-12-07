@@ -109,10 +109,12 @@ Chapter 5 doesn't use `langchain-community`, which LangChain sunset in May 2026.
 
 | Script | What it does |
 |---|---|
+| `chunking/prod_ready.py` | `smart_chunker()`: tries `semantic_split()` first and falls back to the recursive splitter when a chunk exceeds 2,000 characters or semantic splitting fails (for example, with no API key) |
 | `chunking/semantic_chunking.py` | Splits a short API guide with a recursive splitter (400/50) and with `semantic_split()` (90th percentile), prints both sets of chunks, stores each set in its own in-memory Chroma collection, and runs four questions against both |
 
 ```bash
 python chunking/semantic_chunking.py
+python chunking/prod_ready.py
 ```
 
 Chapter 6 doesn't use `SemanticChunker` from `langchain-experimental`, which LangChain sunset along with `langchain-community`. `semantic_split()` does the same job in about 30 lines: it embeds each sentence with its neighbors and starts a new chunk where the cosine distance between neighbors is above a percentile. The recursive splitter sets `keep_separator="end"` so that each period stays at the end of its sentence.
@@ -138,3 +140,4 @@ These examples come from the code for the [Vector Databases course](https://gith
 | `chroma/chroma_persist.py` | `chroma_persist.py` | doc4 is a shorter sentence about Redmond. |
 | `chroma/chroma_openai_emb.py` | `chroma_openai_emb.py` | The book uses an in-memory client and the three greetings. The course uses a persistent client, 12 documents and the collection `my_story_openai`. |
 | `chunking/semantic_chunking.py` | `chunking/semantic_chunking.py` | The book's guide is shorter. The book uses `semantic_split()` instead of `SemanticChunker`, and `keep_separator="end"` on the recursive splitter. |
+| `chunking/prod_ready.py` | `chunking/prod_ready.py` | The book creates the embeddings inside the `try` block, so the recursive path works without an API key. Its fallback uses the comparison's settings (400 characters, the same separators, `keep_separator="end"`). |
