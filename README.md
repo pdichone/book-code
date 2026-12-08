@@ -216,6 +216,7 @@ python 04_rag_chain.py
 | File | What it does |
 |------|--------------|
 | `pg_vector_section/6-supabase/01_supabase_connection.py` | Connects to your Supabase database, checks that `vector` is enabled, adds a test document to the `production_docs` collection, searches for it, and removes it. Run with `--keep` to leave the document for inspection in the Table Editor |
+| `pg_vector_section/6-supabase/03_production_example.py` | `RAGService`: adds three passages to the `production_documents` collection with fixed IDs, searches with a minimum similarity of 0.5 (PGVector's cosine distance converted to similarity), and answers with `gpt-6-luna` from the passages it returns as sources |
 
 Add your project's **Session pooler** connection string to `.env` (Connect in the Supabase dashboard):
 
@@ -228,6 +229,7 @@ Copy the string from the dashboard: the pooler host (`aws-0-…` or `aws-1-…`)
 ```bash
 python pg_vector_section/6-supabase/01_supabase_connection.py
 python pg_vector_section/6-supabase/01_supabase_connection.py --keep
+python pg_vector_section/6-supabase/03_production_example.py
 ```
 
 ## Chapter 4 data
@@ -261,3 +263,4 @@ These examples come from the code for the [Vector Databases course](https://gith
 | `pg_vector_section/4-indexes/` | `pg_vector_section/4-indexes/` | The book builds the indexes on a 10,000-row `sample_vectors` table and measures recall against exact search. The course builds them on the 8-row `documents` table, where PostgreSQL never uses them, and times queries without measuring recall. |
 | `pg_vector_section/5-langchain/` | `pg_vector_section/5-langchain/` | The book adds the documents with fixed IDs, so reruns do not duplicate them. It labels scores as cosine distances and filters on categories that exist in the LangChain collection. The course adds a new copy of every document on each run, and filters on `database` and `indexes`, which return nothing. |
 | `pg_vector_section/6-supabase/01_supabase_connection.py` | `pg_vector_section/6-supabase/01_supabase_connection.py` | The book requires `SUPABASE_DATABASE_URL`, checks the connection before opening PGVector, and adds `--keep`. The course falls back to local PostgreSQL, reports connection failures as "Failed to create vector extension", and always deletes the test document. |
+| `pg_vector_section/6-supabase/03_production_example.py` | `pg_vector_section/6-supabase/03_production_example.py` | The book applies `min_similarity`, reports similarity rather than cosine distance, adds documents with fixed IDs, and answers from the same passages it lists as sources. The course declares `min_similarity` without using it, labels distances as similarity, duplicates documents on every run, and retrieves separately for the answer and for the sources. |
