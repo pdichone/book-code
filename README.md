@@ -193,6 +193,22 @@ Both index builds raise `maintenance_work_mem` to 256 MB for the session. With t
 
 The comparison measures one index at a time by dropping the other inside a transaction and rolling it back, so both indexes are still there afterward. Your timings depend on your machine, and HNSW recall changes slightly from build to build.
 
+### LangChain with PGVector
+
+| File | What it does |
+|------|--------------|
+| `pg_vector_section/5-langchain/vectorstore.py` | `get_vectorstore()`: opens a `PGVector` store with `text-embedding-3-small`. Switches the connection URL to `postgresql+psycopg://`, the psycopg 3 driver `langchain-postgres` uses |
+| `pg_vector_section/5-langchain/01_setup_vectorstore.py` | Creates the `documents` collection. LangChain stores it in its own tables, `langchain_pg_collection` and `langchain_pg_embedding`, not in Chapter 8's `documents` table |
+| `pg_vector_section/5-langchain/02_add_documents.py` | Adds eight passages with metadata. Uses each passage's topic as its ID, so running it again replaces the eight instead of adding copies |
+| `pg_vector_section/5-langchain/03_similarity_search.py` | Basic search, search with scores (PGVector returns the cosine distance, lower is closer), and metadata filters that match this collection's categories and topics |
+
+```bash
+cd pg_vector_section/5-langchain
+python 01_setup_vectorstore.py
+python 02_add_documents.py
+python 03_similarity_search.py
+```
+
 ## Chapter 4 data
 
 `data/news_articles/` holds the 21 news articles (UTF-8 `.txt` files) that the Chapter 4 RAG pipeline indexes, including the Databricks/Okera and the TV writers' strike articles used in the examples. Run the Chapter 4 script from the repo root so that `./data/news_articles` resolves.
@@ -222,3 +238,4 @@ These examples come from the code for the [Vector Databases course](https://gith
 | `pg_vector_section/2-creating-querying/03_similarity_search.py` | `pg_vector_section/2-creating-querying/03_similarity_search.py` | The book runs all three measures on the same question and labels each value (similarity, distance, inner product). The course runs cosine only and prints every value as "Score". |
 | `pg_vector_section/2-creating-querying/04_metadata_filtering.py` | `pg_vector_section/2-creating-querying/04_metadata_filtering.py` | The book passes the day count with `make_interval(days => %s)`. The course writes `INTERVAL '%s days'`, which works only because psycopg2 leaves integers unquoted. |
 | `pg_vector_section/4-indexes/` | `pg_vector_section/4-indexes/` | The book builds the indexes on a 10,000-row `sample_vectors` table and measures recall against exact search. The course builds them on the 8-row `documents` table, where PostgreSQL never uses them, and times queries without measuring recall. |
+| `pg_vector_section/5-langchain/` | `pg_vector_section/5-langchain/` | The book adds the documents with fixed IDs, so reruns do not duplicate them. It labels scores as cosine distances and filters on categories that exist in the LangChain collection. The course adds a new copy of every document on each run, and filters on `database` and `indexes`, which return nothing. |
