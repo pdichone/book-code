@@ -143,6 +143,20 @@ python pinecone_cleanup.py
 
 Add your Pinecone key to `.env` as `PINECONE_API_KEY=...`, next to `OPENAI_API_KEY`. The Starter plan only allows serverless indexes in AWS us-east-1, and up to five indexes per project. Chapter 7 uses the `pinecone` client (10.x) directly, without `langchain-pinecone`, which requires `pinecone<8`. With the Euclidean metric, scores are squared distances: lower is closer, and an exact match scores 0.
 
+## Chapter 8: PostgreSQL and pgvector
+
+| Script | What it does |
+|---|---|
+| `pg_vector_section/1-setup/01_docker_setup.sh` | Starts PostgreSQL 18 with pgvector 0.8.7 (`pgvector/pgvector:pg18`) as a container named `pgvector` on port 5432, waits until it accepts connections, and prints its version |
+
+```bash
+cd pg_vector_section/1-setup
+chmod +x 01_docker_setup.sh
+./01_docker_setup.sh
+```
+
+The script **stops and removes any existing container named `pgvector`**, and it does not use a volume, so the data lives only as long as the container. If port 5432 is already taken (for example, by a local PostgreSQL), the script stops with Docker's "port is already allocated" error: stop the other server, or change the mapping to another free port such as `5434:5432`. If `psql` isn't installed on your machine, use the copy inside the container: `docker exec -it pgvector psql -U postgres`.
+
 ## Chapter 4 data
 
 `data/news_articles/` holds the 21 news articles (UTF-8 `.txt` files) that the Chapter 4 RAG pipeline indexes, including the Databricks/Okera and the TV writers' strike articles used in the examples. Run the Chapter 4 script from the repo root so that `./data/news_articles` resolves.
@@ -166,3 +180,4 @@ These examples come from the code for the [Vector Databases course](https://gith
 | `hybrid_search/hybrid_search.py` | `hybrid_search/prod_hybrid_search.py` | Same six documents and five queries. The book uses `rank_bm25` with a lowercasing tokenizer instead of `BM25Retriever`, drops zero-score BM25 results, and counts RRF ranks from 1 (the course counts from 0). |
 | `pinecone_intro.py` | `pinecone_intro.py` | The book adds `load_dotenv()`, a `has_index()` check so the script can be rerun, the upsert and the filtered query. The course script only creates the index (named `quickstarts`). |
 | `pinecone_db_llm_lang_chain.py` | `pinecone_db_llm_lang_chain.py` | The book uses `load_documents()`, `./data/news_articles`, the index `news-articles`, and the Pinecone client directly (`embed_documents()` + `index.upsert()` with stable IDs) instead of `PineconeVectorStore`. The retriever is a `RunnableLambda` around `search()`. |
+| `pg_vector_section/1-setup/01_docker_setup.sh` | `pg_vector_section/1-setup/01_docker_setup.sh` | The book uses PostgreSQL 18 (`pg18`) instead of 16, stops if `docker run` fails, and waits for `pg_isready` (up to 30 s) instead of `sleep 3`. |
