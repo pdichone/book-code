@@ -82,7 +82,7 @@ def main():
         # Measure one index at a time: drop the other inside a transaction,
         # then roll back so both indexes remain afterward
         for keep, drop, setting, values in [
-            ("HNSW", IVFFLAT, "hnsw.ef_search", [10, 40, 100]),
+            ("HNSW", IVFFLAT, "hnsw.ef_search", [10, 40, 100, 200]),
             ("IVFFlat", HNSW, "ivfflat.probes", [1, 5, 10, 20]),
         ]:
             with conn.transaction(force_rollback=True):
