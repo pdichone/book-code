@@ -134,8 +134,10 @@ def print_results(results, title: str):
         score = result[1]
         metadata = result[2]
         print(f"\n{i}. Score: {score:.4f}")
-        print(f"   Content: {content[:70]}...")
+        print(f"   Content: {content}")
         print(f"   Metadata: {metadata}")
+        if len(result) > 3:
+            print(f"   Created: {result[3]:%Y-%m-%d %H:%M:%S}")
 
 
 def main():
