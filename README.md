@@ -211,6 +211,25 @@ python 03_similarity_search.py
 python 04_rag_chain.py
 ```
 
+## Chapter 10: Supabase
+
+| File | What it does |
+|------|--------------|
+| `pg_vector_section/6-supabase/01_supabase_connection.py` | Connects to your Supabase database, checks that `vector` is enabled, adds a test document to the `production_docs` collection, searches for it, and removes it. Run with `--keep` to leave the document for inspection in the Table Editor |
+
+Add your project's **Session pooler** connection string to `.env` (Connect in the Supabase dashboard):
+
+```
+SUPABASE_DATABASE_URL=postgresql://postgres.[PROJECT-REF]:[YOUR-PASSWORD]@aws-0-[REGION].pooler.supabase.com:5432/postgres
+```
+
+The direct connection string (`db.[PROJECT-REF].supabase.co`) needs IPv6 unless your project has the IPv4 add-on. The script stops if `SUPABASE_DATABASE_URL` is not set rather than falling back to a local database.
+
+```bash
+python pg_vector_section/6-supabase/01_supabase_connection.py
+python pg_vector_section/6-supabase/01_supabase_connection.py --keep
+```
+
 ## Chapter 4 data
 
 `data/news_articles/` holds the 21 news articles (UTF-8 `.txt` files) that the Chapter 4 RAG pipeline indexes, including the Databricks/Okera and the TV writers' strike articles used in the examples. Run the Chapter 4 script from the repo root so that `./data/news_articles` resolves.
@@ -241,3 +260,4 @@ These examples come from the code for the [Vector Databases course](https://gith
 | `pg_vector_section/2-creating-querying/04_metadata_filtering.py` | `pg_vector_section/2-creating-querying/04_metadata_filtering.py` | The book passes the day count with `make_interval(days => %s)`. The course writes `INTERVAL '%s days'`, which works only because psycopg2 leaves integers unquoted. |
 | `pg_vector_section/4-indexes/` | `pg_vector_section/4-indexes/` | The book builds the indexes on a 10,000-row `sample_vectors` table and measures recall against exact search. The course builds them on the 8-row `documents` table, where PostgreSQL never uses them, and times queries without measuring recall. |
 | `pg_vector_section/5-langchain/` | `pg_vector_section/5-langchain/` | The book adds the documents with fixed IDs, so reruns do not duplicate them. It labels scores as cosine distances and filters on categories that exist in the LangChain collection. The course adds a new copy of every document on each run, and filters on `database` and `indexes`, which return nothing. |
+| `pg_vector_section/6-supabase/01_supabase_connection.py` | `pg_vector_section/6-supabase/01_supabase_connection.py` | The book requires `SUPABASE_DATABASE_URL`, checks the connection before opening PGVector, and adds `--keep`. The course falls back to local PostgreSQL, reports connection failures as "Failed to create vector extension", and always deletes the test document. |
