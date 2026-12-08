@@ -201,12 +201,14 @@ The comparison measures one index at a time by dropping the other inside a trans
 | `pg_vector_section/5-langchain/01_setup_vectorstore.py` | Creates the `documents` collection. LangChain stores it in its own tables, `langchain_pg_collection` and `langchain_pg_embedding`, not in Chapter 8's `documents` table |
 | `pg_vector_section/5-langchain/02_add_documents.py` | Adds eight passages with metadata. Uses each passage's topic as its ID, so running it again replaces the eight instead of adding copies |
 | `pg_vector_section/5-langchain/03_similarity_search.py` | Basic search, search with scores (PGVector returns the cosine distance, lower is closer), and metadata filters that match this collection's categories and topics |
+| `pg_vector_section/5-langchain/04_rag_chain.py` | LCEL RAG chain: PGVector retriever (k=3), a context-only prompt, `gpt-6-luna`. Prints each answer with the passages retrieved for it, so you can check the answer against its evidence |
 
 ```bash
 cd pg_vector_section/5-langchain
 python 01_setup_vectorstore.py
 python 02_add_documents.py
 python 03_similarity_search.py
+python 04_rag_chain.py
 ```
 
 ## Chapter 4 data
