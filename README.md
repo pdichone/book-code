@@ -149,6 +149,9 @@ Add your Pinecone key to `.env` as `PINECONE_API_KEY=...`, next to `OPENAI_API_K
 |---|---|
 | `pg_vector_section/1-setup/01_docker_setup.sh` | Starts PostgreSQL 18 with pgvector 0.8.7 (`pgvector/pgvector:pg18`) as a container named `pgvector` on port 5432, waits until it accepts connections, and prints its version |
 | `pg_vector_section/1-setup/02_basic_connection.py` | Connects from Python with `psycopg2`, enables the `vector` extension, prints its version (`extversion`), and casts `[1,2,3]` to a vector |
+| `pg_vector_section/1-setup/04_quick_demo.py` | Creates the `items` table with `vector(3)`, inserts three vectors and orders them by Euclidean distance (`<->`) from `[1,2,3]` |
+| `pg_vector_section/2-creating-querying/01_create_table.sql` | Creates the `documents` table (`vector(1536)`, JSONB metadata, `created_at`, unique `content`) and an HNSW cosine index. Run it with `docker exec -i pgvector psql -U postgres < pg_vector_section/2-creating-querying/01_create_table.sql` |
+| `pg_vector_section/2-creating-querying/02_insert_vectors.py` | Embeds eight sample documents with `text-embedding-3-small` and inserts them with their metadata. Rerunning it updates the same eight rows instead of adding copies |
 
 ```bash
 cd pg_vector_section/1-setup
@@ -156,6 +159,8 @@ chmod +x 01_docker_setup.sh
 ./01_docker_setup.sh
 cd ../..
 python pg_vector_section/1-setup/02_basic_connection.py
+python pg_vector_section/1-setup/04_quick_demo.py
+python pg_vector_section/2-creating-querying/02_insert_vectors.py
 ```
 
 The script **stops and removes any existing container named `pgvector`**, and it does not use a volume, so the data lives only as long as the container. If port 5432 is already taken (for example, by a local PostgreSQL), the script stops with Docker's "port is already allocated" error: stop the other server, or change the mapping to another free port such as `5434:5432`. If `psql` isn't installed on your machine, use the copy inside the container: `docker exec -it pgvector psql -U postgres`.
@@ -185,3 +190,4 @@ These examples come from the code for the [Vector Databases course](https://gith
 | `pinecone_db_llm_lang_chain.py` | `pinecone_db_llm_lang_chain.py` | The book uses `load_documents()`, `./data/news_articles`, the index `news-articles`, and the Pinecone client directly (`embed_documents()` + `index.upsert()` with stable IDs) instead of `PineconeVectorStore`. The retriever is a `RunnableLambda` around `search()`. |
 | `pg_vector_section/1-setup/01_docker_setup.sh` | `pg_vector_section/1-setup/01_docker_setup.sh` | The book uses PostgreSQL 18 (`pg18`) instead of 16, stops if `docker run` fails, and waits for `pg_isready` (up to 30 s) instead of `sleep 3`. |
 | `pg_vector_section/1-setup/02_basic_connection.py` | `pg_vector_section/1-setup/02_basic_connection.py` | The book selects `extversion` by name. The course prints `result[4]` from `SELECT *`, which is the Boolean `extrelocatable` column, not the version. |
+| `pg_vector_section/2-creating-querying/02_insert_vectors.py` | `pg_vector_section/2-creating-querying/02_insert_vectors.py` | The book makes `content` unique and inserts with `ON CONFLICT (content) DO UPDATE`, so a rerun keeps 8 rows. The course appends 8 more rows on every run. |
