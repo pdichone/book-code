@@ -153,6 +153,7 @@ Add your Pinecone key to `.env` as `PINECONE_API_KEY=...`, next to `OPENAI_API_K
 | `pg_vector_section/2-creating-querying/01_create_table.sql` | Creates the `documents` table (`vector(1536)`, JSONB metadata, `created_at`, unique `content`) and an HNSW cosine index. Run it with `docker exec -i pgvector psql -U postgres < pg_vector_section/2-creating-querying/01_create_table.sql` |
 | `pg_vector_section/2-creating-querying/02_insert_vectors.py` | Embeds eight sample documents with `text-embedding-3-small` and inserts them with their metadata. Rerunning it updates the same eight rows instead of adding copies |
 | `pg_vector_section/2-creating-querying/03_similarity_search.py` | Embeds "How does vector similarity search work?" and ranks the documents with cosine (`<=>`), Euclidean (`<->`) and inner product (`<#>`), labeling which direction is closer for each |
+| `pg_vector_section/2-creating-querying/04_metadata_filtering.py` | Combines cosine search with SQL filters: one category, category + topic + minimum similarity, and documents created in the last N days |
 
 ```bash
 cd pg_vector_section/1-setup
@@ -163,6 +164,7 @@ python pg_vector_section/1-setup/02_basic_connection.py
 python pg_vector_section/1-setup/04_quick_demo.py
 python pg_vector_section/2-creating-querying/02_insert_vectors.py
 python pg_vector_section/2-creating-querying/03_similarity_search.py
+python pg_vector_section/2-creating-querying/04_metadata_filtering.py
 ```
 
 The script **stops and removes any existing container named `pgvector`**, and it does not use a volume, so the data lives only as long as the container. If port 5432 is already taken (for example, by a local PostgreSQL), the script stops with Docker's "port is already allocated" error: stop the other server, or change the mapping to another free port such as `5434:5432`. If `psql` isn't installed on your machine, use the copy inside the container: `docker exec -it pgvector psql -U postgres`.
@@ -194,3 +196,4 @@ These examples come from the code for the [Vector Databases course](https://gith
 | `pg_vector_section/1-setup/02_basic_connection.py` | `pg_vector_section/1-setup/02_basic_connection.py` | The book selects `extversion` by name. The course prints `result[4]` from `SELECT *`, which is the Boolean `extrelocatable` column, not the version. |
 | `pg_vector_section/2-creating-querying/02_insert_vectors.py` | `pg_vector_section/2-creating-querying/02_insert_vectors.py` | The book makes `content` unique and inserts with `ON CONFLICT (content) DO UPDATE`, so a rerun keeps 8 rows. The course appends 8 more rows on every run. |
 | `pg_vector_section/2-creating-querying/03_similarity_search.py` | `pg_vector_section/2-creating-querying/03_similarity_search.py` | The book runs all three measures on the same question and labels each value (similarity, distance, inner product). The course runs cosine only and prints every value as "Score". |
+| `pg_vector_section/2-creating-querying/04_metadata_filtering.py` | `pg_vector_section/2-creating-querying/04_metadata_filtering.py` | The book passes the day count with `make_interval(days => %s)`. The course writes `INTERVAL '%s days'`, which works only because psycopg2 leaves integers unquoted. |
