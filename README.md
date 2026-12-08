@@ -232,6 +232,20 @@ python pg_vector_section/6-supabase/01_supabase_connection.py --keep
 python pg_vector_section/6-supabase/03_production_example.py
 ```
 
+### Chapter 10: Moving from Pinecone to pgvector
+
+| File | What it does |
+|---|---|
+| `pg_vector_section/7-migration/pinecone_to_pgvector.py` | Exports a Pinecone namespace with `index.list()` and `index.fetch()`, creates a table whose vector dimension and HNSW operator class match the Pinecone index's metric, loads the records with `COPY`, and repeats the Chapter 7 query (with and without the genre filter) on both sides |
+
+Run `pinecone_intro.py` (Chapter 7) first so the `quickstart` index has records, then:
+
+```bash
+python pg_vector_section/7-migration/pinecone_to_pgvector.py
+```
+
+Pinecone's euclidean score is the squared distance; pgvector's `<->` is the distance itself, so the numbers differ while the ranking matches.
+
 ## Chapter 4 data
 
 `data/news_articles/` holds the 21 news articles (UTF-8 `.txt` files) that the Chapter 4 RAG pipeline indexes, including the Databricks/Okera and the TV writers' strike articles used in the examples. Run the Chapter 4 script from the repo root so that `./data/news_articles` resolves.
