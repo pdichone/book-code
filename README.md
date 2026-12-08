@@ -169,6 +169,30 @@ python pg_vector_section/2-creating-querying/04_metadata_filtering.py
 
 The script **stops and removes any existing container named `pgvector`**, and it does not use a volume, so the data lives only as long as the container. If port 5432 is already taken (for example, by a local PostgreSQL), the script stops with Docker's "port is already allocated" error: stop the other server, or change the mapping to another free port such as `5434:5432`. If `psql` isn't installed on your machine, use the copy inside the container: `docker exec -it pgvector psql -U postgres`.
 
+## Chapter 9: pgvector indexes
+
+The index exercises use a separate table of 10,000 synthetic 1,536-dimension vectors, grouped around 2,000 cluster centers. PostgreSQL ignores vector indexes on a table as small as Chapter 8's eight documents, so `documents` stays as it is for the LangChain RAG exercise.
+
+| File | What it does |
+|------|--------------|
+| `pg_vector_section/4-indexes/sample_data.py` | Generates the sample vectors and 50 query vectors from fixed seeds, so every run uses the same data |
+| `pg_vector_section/4-indexes/01_load_sample_vectors.py` | Creates `sample_vectors` and loads the 10,000 vectors with `COPY` (about a second). **Deletes any existing `sample_vectors` table** |
+| `pg_vector_section/4-indexes/02_create_hnsw_index.sql` | Builds an HNSW index (`m = 16`, `ef_construction = 64`, the defaults) and checks the plan with `EXPLAIN` |
+| `pg_vector_section/4-indexes/03_create_ivfflat_index.sql` | Builds an IVFFlat index with 100 lists, runs `ANALYZE`, shows both index sizes and checks the plan |
+| `pg_vector_section/4-indexes/04_index_comparison.py` | Measures exact search, HNSW at several `ef_search` values and IVFFlat at several `probes` values: milliseconds per query and recall@10 against exact search |
+
+```bash
+cd pg_vector_section/4-indexes
+python 01_load_sample_vectors.py
+docker exec -i pgvector psql -U postgres < 02_create_hnsw_index.sql
+docker exec -i pgvector psql -U postgres < 03_create_ivfflat_index.sql
+python 04_index_comparison.py
+```
+
+Both index builds raise `maintenance_work_mem` to 256 MB for the session. With the Docker image's 64 MB default, the IVFFlat build fails and the HNSW build slows down.
+
+The comparison measures one index at a time by dropping the other inside a transaction and rolling it back, so both indexes are still there afterward. Your timings depend on your machine, and HNSW recall changes slightly from build to build.
+
 ## Chapter 4 data
 
 `data/news_articles/` holds the 21 news articles (UTF-8 `.txt` files) that the Chapter 4 RAG pipeline indexes, including the Databricks/Okera and the TV writers' strike articles used in the examples. Run the Chapter 4 script from the repo root so that `./data/news_articles` resolves.
@@ -197,3 +221,4 @@ These examples come from the code for the [Vector Databases course](https://gith
 | `pg_vector_section/2-creating-querying/02_insert_vectors.py` | `pg_vector_section/2-creating-querying/02_insert_vectors.py` | The book makes `content` unique and inserts with `ON CONFLICT (content) DO UPDATE`, so a rerun keeps 8 rows. The course appends 8 more rows on every run. |
 | `pg_vector_section/2-creating-querying/03_similarity_search.py` | `pg_vector_section/2-creating-querying/03_similarity_search.py` | The book runs all three measures on the same question and labels each value (similarity, distance, inner product). The course runs cosine only and prints every value as "Score". |
 | `pg_vector_section/2-creating-querying/04_metadata_filtering.py` | `pg_vector_section/2-creating-querying/04_metadata_filtering.py` | The book passes the day count with `make_interval(days => %s)`. The course writes `INTERVAL '%s days'`, which works only because psycopg2 leaves integers unquoted. |
+| `pg_vector_section/4-indexes/` | `pg_vector_section/4-indexes/` | The book builds the indexes on a 10,000-row `sample_vectors` table and measures recall against exact search. The course builds them on the 8-row `documents` table, where PostgreSQL never uses them, and times queries without measuring recall. |
