@@ -13,7 +13,7 @@ load_dotenv()
 
 # Copy the Session pooler string from your project's Connect panel.
 # Session pooler (works on IPv4 and IPv6 networks):
-#   postgresql://postgres.[PROJECT-REF]:[PASSWORD]@aws-0-[REGION].pooler.supabase.com:5432/postgres
+#   postgresql://postgres.[PROJECT-REF]:[PASSWORD]@aws-[N]-[REGION].pooler.supabase.com:5432/postgres
 # Direct connection (IPv6 only, unless the project has the IPv4 add-on):
 #   postgresql://postgres:[PASSWORD]@db.[PROJECT-REF].supabase.co:5432/postgres
 SUPABASE_URL = os.getenv("SUPABASE_DATABASE_URL")
@@ -94,11 +94,19 @@ def main():
             ).fetchone()
     except psycopg.OperationalError as e:
         print(f"\n❌ Could not connect: {e}")
-        print(
-            "   Check the password in SUPABASE_DATABASE_URL. If you copied the "
-            "direct connection string and your network has no IPv6, use the "
-            "Session pooler string from the Connect panel instead."
-        )
+        if "tenant/user" in str(e):
+            print(
+                "   The pooler does not recognize this project. Copy the Session "
+                "pooler string from the Connect panel exactly: its host name "
+                "depends on the project's region. A paused or restoring project "
+                "also gives this error."
+            )
+        else:
+            print(
+                "   Check the password in SUPABASE_DATABASE_URL. If you copied the "
+                "direct connection string and your network has no IPv6, use the "
+                "Session pooler string from the Connect panel instead."
+            )
         sys.exit(1)
 
     if version is None:

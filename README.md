@@ -220,10 +220,10 @@ python 04_rag_chain.py
 Add your project's **Session pooler** connection string to `.env` (Connect in the Supabase dashboard):
 
 ```
-SUPABASE_DATABASE_URL=postgresql://postgres.[PROJECT-REF]:[YOUR-PASSWORD]@aws-0-[REGION].pooler.supabase.com:5432/postgres
+SUPABASE_DATABASE_URL=postgresql://postgres.[PROJECT-REF]:[YOUR-PASSWORD]@aws-[N]-[REGION].pooler.supabase.com:5432/postgres
 ```
 
-The direct connection string (`db.[PROJECT-REF].supabase.co`) needs IPv6 unless your project has the IPv4 add-on. The script stops if `SUPABASE_DATABASE_URL` is not set rather than falling back to a local database.
+Copy the string from the dashboard: the pooler host (`aws-0-…` or `aws-1-…`) depends on your project. The direct connection string (`db.[PROJECT-REF].supabase.co`) needs IPv6 unless your project has the IPv4 add-on. The script stops if `SUPABASE_DATABASE_URL` is not set rather than falling back to a local database.
 
 ```bash
 python pg_vector_section/6-supabase/01_supabase_connection.py
